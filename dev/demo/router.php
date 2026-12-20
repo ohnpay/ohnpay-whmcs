@@ -14,6 +14,7 @@ declare(strict_types=1);
 use OhnPay\Whmcs\AdminPage;
 use OhnPay\Whmcs\Attempts;
 use OhnPay\Whmcs\Endpoint;
+use OhnPay\Whmcs\Settings;
 use OhnPay\Whmcs\Tests\FakeWhmcs;
 use OhnPay\Whmcs\Text;
 use WHMCS\Database\Capsule;
@@ -107,6 +108,10 @@ function demo_button(): void
             FakeWhmcs::update($id, ['status' => 'Cancelled']);
             FakeWhmcs::runHook('InvoiceCancelled', ['invoiceid' => $id]);
             break;
+        case 'style':
+            $styles = ['redirect' => 'modal', 'modal' => 'inline', 'inline' => 'redirect'];
+            FakeWhmcs::setGateway(['checkoutStyle' => $styles[Settings::checkoutStyle()]]);
+            break;
         case 'admin':
             $_SESSION['adminid'] = empty($_SESSION['adminid']) ? 1 : 0;
             break;
@@ -164,6 +169,7 @@ function show(string $kind, string $html): void
         . '<a class="btn btn-sm btn-' . ($kind === 'invoice' ? 'primary' : 'default') . '" href="/viewinvoice.php?id=' . $id . '">ใบแจ้งหนี้</a> <span class="sep"></span>'
         . button('invoice', 'ออกใบแจ้งหนี้ใหม่')
         . ($kind === 'invoice' ? button('cancel', 'ยกเลิกใบนี้', ['id' => (string) $id]) : '')
+        . button('style', 'หน้าจ่าย: ' . Settings::checkoutStyle())
         . button('admin', 'ดูในฐานะ: ' . (empty($_SESSION['adminid']) ? 'ลูกค้า' : 'แอดมิน'))
         . button('language', $_SESSION['Language'] === 'thai' ? 'ไทย' : 'English');
     $title = $kind === 'admin' ? '<div class="adminbar">WHMCS <small>Addons</small></div><h1 class="addon">OhnPay</h1>' : '';

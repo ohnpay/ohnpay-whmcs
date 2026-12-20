@@ -30,12 +30,36 @@ final class PayButton
             return self::message(Text::get('pay_unavailable'));
         }
 
-        return '<form method="post" action="' . Text::escape(Site::callbackUrl('pay')) . '">'
+        $formId = 'ohnpay-pay-' . $invoiceId;
+
+        return '<form method="post" id="' . $formId . '" action="' . Text::escape(Site::callbackUrl('pay')) . '">'
             . '<input type="hidden" name="invoice" value="' . $invoiceId . '">'
             . '<input type="hidden" name="token" value="' . PayToken::make($invoiceId, $mode) . '">'
             . '<button type="submit" class="btn btn-success">' . Text::escape(Text::get('pay_button')) . '</button>'
             . ($mode === Settings::TEST ? self::message(Text::get('pay_test_mode')) : '')
-            . '</form>';
+            . '</form>'
+            . self::embed($formId);
+    }
+
+    /** What opens the checkout in the invoice instead, where the shop chose that. */
+    private static function embed(string $formId): string
+    {
+        $style = Settings::checkoutStyle();
+        if ($style === Settings::REDIRECT) {
+            return '';
+        }
+
+        // Printed rather than linked: some servers do not serve files from the modules folder.
+        $script = (string) file_get_contents(dirname(__DIR__) . '/assets/checkout.js');
+        $settings = (string) json_encode([
+            'formId' => $formId,
+            'mode' => $style,
+            'locale' => Text::htmlLang(),
+        ], JSON_HEX_TAG | JSON_HEX_AMP);
+
+        return '<p id="' . $formId . '-message" role="alert"></p>'
+            . '<div id="' . $formId . '-frame" hidden></div>'
+            . "<script>(function () {\n{$script}\nohnpayCheckout({$settings});\n})();</script>";
     }
 
     /** Whether the customer's money arrived and the shop still has to decide about it. */
