@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ["8.2", "8.3"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_sqlite, pdo_mysql, intl
+          coverage: none
+      - run: composer update --no-interaction --no-progress
+      - run: vendor/bin/phpunit
+      - run: dev/test-mysql.sh
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+      - run: composer update --no-interaction --no-progress
+      - run: composer analyse
+      - run: dev/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ohnpay-whmcs
+          path: dist/ohnpay-whmcs.zip

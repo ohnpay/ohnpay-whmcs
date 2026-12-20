@@ -1,0 +1,15 @@
+parameters:
+    level: 6
+    paths:
+        - modules
+    bootstrapFiles:
+        - dev/whmcs-stubs.php
+    scanFiles:
+        - dev/whmcs-stubs.php
+    scanDirectories:
+        - vendor/illuminate
+    ignoreErrors:
+        # WHMCS's own files.
+        -
+            identifier: requireOnce.fileNotFound
+            path: modules/gateways/ohnpay/src/Ledger.php
