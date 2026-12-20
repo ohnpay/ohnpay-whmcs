@@ -45,6 +45,17 @@ function ohnpay_config(): array
             'Default' => 'test',
             'Description' => 'Connect the mode first in Addons > OhnPay.',
         ],
+        'checkoutStyle' => [
+            'FriendlyName' => 'Checkout',
+            'Type' => 'dropdown',
+            'Options' => [
+                'redirect' => 'Redirect: the customer goes to the OhnPay page and comes back',
+                'modal' => 'Modal: it opens over the invoice',
+                'inline' => 'Inline: it opens inside the invoice',
+            ],
+            'Default' => 'redirect',
+            'Description' => 'Modal and Inline work on a connected site. With keys typed by hand, add this site to Allowed origins in the OhnPay dashboard first. Where they cannot open, the customer goes to the OhnPay page.',
+        ],
         'paymentMinutes' => [
             'FriendlyName' => 'Time to pay (minutes)',
             'Type' => 'text',

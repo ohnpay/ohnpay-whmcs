@@ -31,7 +31,13 @@ final class Endpoint
             return self::webhook(self::text($get, 'mode'), $rawBody, $signature);
         }
         if ($action === 'pay' && $isPost) {
-            return self::pay((int) self::text($post, 'invoice'), self::text($post, 'token'));
+            $invoiceId = (int) self::text($post, 'invoice');
+            $token = self::text($post, 'token');
+
+            // Asked by checkout.js, which opens the payment page in the invoice.
+            return self::text($post, 'embed') === '1'
+                ? self::payEmbedded($invoiceId, $token)
+                : self::pay($invoiceId, $token);
         }
         if ($action === 'return') {
             return self::comeBack((int) self::text($get, 'invoice'), self::text($get, 'token'), self::text($get, 'mode'));
@@ -42,19 +48,48 @@ final class Endpoint
 
     private static function pay(int $invoiceId, string $token): Response
     {
+        try {
+            return Response::redirect(self::start($invoiceId, $token));
+        } catch (PaymentException $error) {
+            return Response::page(200, $error->getMessage(), Site::invoiceUrl($invoiceId));
+        }
+    }
+
+    /** `message` to show, or `returnUrl` with, unless the invoice was paid meanwhile, `paymentUrl`. */
+    private static function payEmbedded(int $invoiceId, string $token): Response
+    {
+        try {
+            $url = self::start($invoiceId, $token);
+        } catch (PaymentException $error) {
+            return Response::json(['message' => $error->getMessage()]);
+        }
+
+        if ($url === Site::invoiceUrl($invoiceId)) {
+            return Response::json(['returnUrl' => $url]);
+        }
+
+        return Response::json([
+            'paymentUrl' => $url,
+            'returnUrl' => Site::returnUrl($invoiceId, Settings::mode()),
+        ]);
+    }
+
+    /** @throws PaymentException with a message for the customer. */
+    private static function start(int $invoiceId, string $token): string
+    {
         // The token names the mode, so a button from before the shop changed modes starts nothing.
         if (!PayToken::isValid($token, $invoiceId, Settings::mode())) {
-            return Response::page(403, Text::get('pay_stale'), Site::invoiceUrl($invoiceId));
+            throw new PaymentException(Text::get('pay_stale'));
         }
 
         try {
-            return Response::redirect(Checkout::start($invoiceId));
+            return Checkout::start($invoiceId);
         } catch (PaymentException $error) {
-            return Response::page(200, $error->getMessage(), Site::invoiceUrl($invoiceId));
+            throw $error;
         } catch (\RuntimeException $error) {
             Log::failure("Could not start a payment for invoice {$invoiceId}", $error);
 
-            return Response::page(500, Text::get('pay_failed'), Site::invoiceUrl($invoiceId));
+            throw new PaymentException(Text::get('pay_failed'));
         }
     }
 

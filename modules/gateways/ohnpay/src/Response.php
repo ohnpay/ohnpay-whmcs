@@ -13,17 +13,26 @@ final class Response
 
     public ?string $location;
 
-    private function __construct(int $status, string $body, ?string $location)
+    private string $type;
+
+    private function __construct(int $status, string $body, ?string $location, string $type = 'text/html; charset=utf-8')
     {
         $this->status = $status;
         $this->body = $body;
         $this->location = $location;
+        $this->type = $type;
     }
 
     /** 303: the browser follows with a GET, also after a form. */
     public static function redirect(string $url): self
     {
         return new self(303, '', $url);
+    }
+
+    /** @param array<string, string> $values */
+    public static function json(array $values): self
+    {
+        return new self(200, (string) json_encode($values), null, 'application/json');
     }
 
     public static function text(int $status, string $text): self
@@ -44,6 +53,7 @@ final class Response
     public function send(): void
     {
         http_response_code($this->status);
+        header('Content-Type: ' . $this->type);
         header('Cache-Control: no-store');
         header('Referrer-Policy: no-referrer');
         if ($this->location !== null) {

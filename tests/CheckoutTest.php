@@ -153,7 +153,8 @@ final class CheckoutTest extends WhmcsTestCase
         $invoiceId = FakeWhmcs::invoice();
         foreach (['', 'x', \OhnPay\Whmcs\PayToken::make($invoiceId + 1, 'live'), \OhnPay\Whmcs\PayToken::make($invoiceId, 'test')] as $token) {
             $response = Endpoint::handle(['action' => 'pay'], ['invoice' => (string) $invoiceId, 'token' => $token], ['REQUEST_METHOD' => 'POST'], '');
-            self::assertSame(403, $response->status);
+            self::assertNull($response->location);
+            self::assertStringContainsString('out of date', $response->body);
         }
         self::assertCount(0, $this->ohnpay->orders);
     }
@@ -203,6 +204,65 @@ final class CheckoutTest extends WhmcsTestCase
 
         self::assertStringContainsString('still updating', $this->pay(FakeWhmcs::invoice())->body);
         self::assertSame(0, Capsule::table('mod_ohnpay_payments')->count());
+    }
+
+    private function payEmbedded(int $invoiceId, ?string $token = null): array
+    {
+        $response = Endpoint::handle(['action' => 'pay'], [
+            'invoice' => (string) $invoiceId,
+            'token' => $token ?? \OhnPay\Whmcs\PayToken::make($invoiceId, 'live'),
+            'embed' => '1',
+        ], ['REQUEST_METHOD' => 'POST'], '');
+        self::assertSame(200, $response->status);
+
+        return json_decode($response->body, true);
+    }
+
+    public function testTheCheckoutStyleIsRedirectUnlessChosen(): void
+    {
+        $this->connect();
+        $invoiceId = FakeWhmcs::invoice();
+        foreach (['', 'redirect', 'popup'] as $style) {
+            FakeWhmcs::setGateway(['checkoutStyle' => $style]);
+            self::assertStringNotContainsString('<script', $this->link($invoiceId));
+        }
+
+        foreach (['modal', 'inline'] as $style) {
+            FakeWhmcs::setGateway(['checkoutStyle' => $style]);
+            $html = $this->link($invoiceId);
+            self::assertStringContainsString('"mode":"' . $style . '"', $html);
+            // Without scripts the same form still redirects.
+            self::assertStringContainsString('<form method="post"', $html);
+        }
+        self::assertSame(0, $this->ohnpay->countOf('POST', '/orders'));
+    }
+
+    public function testAnEmbeddedCheckoutGetsThePaymentPageAndTheWayBack(): void
+    {
+        $this->connect();
+        $invoiceId = FakeWhmcs::invoice();
+        $answer = $this->payEmbedded($invoiceId);
+        $attempt = Attempts::latest($invoiceId);
+
+        self::assertSame($attempt->paymentUrl, $answer['paymentUrl']);
+        self::assertSame($this->ohnpay->orders[$attempt->transactionId]['request']['redirectUrl'], $answer['returnUrl']);
+
+        $this->ohnpay->set((string) $attempt->transactionId, 'PAID');
+        $this->comeBack($attempt);
+        self::assertSame('Paid', FakeWhmcs::status($invoiceId));
+        self::assertSame(['returnUrl' => "https://billing.example/whmcs/viewinvoice.php?id={$invoiceId}"], $this->payEmbedded($invoiceId));
+    }
+
+    public function testAnEmbeddedCheckoutThatCannotStartSaysWhy(): void
+    {
+        $this->connect();
+        $invoiceId = FakeWhmcs::invoice();
+        self::assertStringContainsString('out of date', $this->payEmbedded($invoiceId, 'x')['message']);
+
+        $this->ohnpay->isDown = true;
+        $answer = $this->payEmbedded($invoiceId);
+        self::assertStringContainsString('could not open', $answer['message']);
+        self::assertArrayNotHasKey('paymentUrl', $answer);
     }
 
     public function testThaiCustomersReadThai(): void

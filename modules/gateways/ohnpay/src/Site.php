@@ -65,6 +65,16 @@ final class Site
             . http_build_query(['action' => $action] + $query, '', '&', PHP_QUERY_RFC3986);
     }
 
+    /** Where the customer goes once the payment page is done: the status is read first, then the invoice shown. */
+    public static function returnUrl(int $invoiceId, string $mode): string
+    {
+        return self::callbackUrl('return', [
+            'invoice' => $invoiceId,
+            'token' => PayToken::make($invoiceId, $mode),
+            'mode' => $mode,
+        ]);
+    }
+
     public static function invoiceUrl(int $invoiceId): string
     {
         return self::systemUrl() . 'viewinvoice.php?id=' . $invoiceId;

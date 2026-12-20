@@ -18,6 +18,18 @@ In Sandbox only a signed-in admin sees the pay button. A test payment marks a re
 
 The admin area must be open at the same address as the System URL to connect. Its URL, with a renamed admin folder, goes to the OhnPay dashboard as the way back; customers never see it.
 
+## Checkout
+
+The gateway's **Checkout** setting picks what the customer sees after pressing the pay button:
+
+| Setting | What happens |
+|---|---|
+| Redirect (default) | They go to the OhnPay page and come back |
+| Modal | The payment page opens over the invoice |
+| Inline | It opens inside the invoice |
+
+Modal and Inline load `https://js.ohnpay.com/v1/ohnpay.js`. They need a connected site, or with keys typed by hand this site in the store's Allowed origins. Where they cannot open, the customer goes to the OhnPay page instead. Every style makes the OhnPay Order only when the button is pressed, and reads the result from OhnPay's API.
+
 ## How an invoice follows its payment
 
 The status is always read from OhnPay's API with the shop's key. A webhook, the customer's return and the WHMCS cron only say that it is time to read it.
@@ -74,6 +86,7 @@ For development, define `OHNPAY_BASE_URL` (with `/v1`) and `OHNPAY_DASHBOARD_URL
 ```bash
 composer install
 composer test          # on SQLite
+node --test tests/checkout.test.mjs   # the browser script
 dev/test-mysql.sh      # the same on MySQL, with its real locks; needs Docker
 composer analyse
 dev/build.sh           # dist/ohnpay-whmcs.zip; needs Docker

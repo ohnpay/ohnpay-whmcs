@@ -22,6 +22,7 @@ final class Checkout
      * it turns out to be paid already.
      *
      * @throws PaymentException with a message for the customer.
+     * @throws \RuntimeException when WHMCS could not record an earlier payment.
      */
     public static function start(int $invoiceId): string
     {
@@ -174,11 +175,7 @@ final class Checkout
 
         // OhnPay takes https only, and a connected site's key only its own origin. A
         // local site does without both: the cron reads the status instead.
-        $returnUrl = Site::callbackUrl('return', [
-            'invoice' => $invoice->id,
-            'token' => PayToken::make($invoice->id, $mode),
-            'mode' => $mode,
-        ]);
+        $returnUrl = Site::returnUrl($invoice->id, $mode);
         if (strpos($returnUrl, 'https://') === 0 && Credentials::allowsUrl($mode, $returnUrl)) {
             $params['redirectUrl'] = $returnUrl;
         }
