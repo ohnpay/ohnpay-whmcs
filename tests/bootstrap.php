@@ -59,7 +59,7 @@ namespace {
             'charset' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci',
         ]);
     } else {
-        $capsule->addConnection(['driver' => 'sqlite', 'database' => ':memory:']);
+        $capsule->addConnection(['driver' => 'sqlite', 'database' => getenv('DEMO_DATABASE') ?: ':memory:']);
     }
     $capsule->setAsGlobal();
 

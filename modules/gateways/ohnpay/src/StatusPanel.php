@@ -17,6 +17,9 @@ final class StatusPanel
 
     private const ATTENTION_SHOWN = 50;
 
+    /** Bootstrap 3 takes the arrow away, and then nothing says that it opens. */
+    private const SUMMARY_STYLE = 'display:list-item;cursor:pointer';
+
     /** Pay options with a name of their own. OhnPay adds new ones without notice, and those keep their code. */
     private const NAMED_OPTIONS = [
         'SLIP',
@@ -221,7 +224,7 @@ final class StatusPanel
      */
     private function row(string $id, string $style, string $label, string $detail, string $extraHtml = ''): string
     {
-        return '<tr data-row="' . $id . '" data-state="' . $label . '"><th scope="row">' . Text::escape(Text::get('row_' . $id)) . '</th>'
+        return '<tr data-row="' . $id . '" data-state="' . $label . '"><th scope="row" style="white-space:nowrap">' . Text::escape(Text::get('row_' . $id)) . '</th>'
             . '<td><span class="label label-' . $style . '">' . Text::escape(Text::get('state_' . $label)) . '</span><br>'
             . Text::escape($detail) . ' ' . $extraHtml . '</td></tr>';
     }
@@ -246,7 +249,7 @@ final class StatusPanel
     {
         $open = Credentials::canCall($mode) ? Attempts::countOpen($mode) : 0;
 
-        return '<details style="margin-top:12px"><summary>' . Text::escape(Text::get('button_' . $kind)) . '…</summary>'
+        return '<details style="margin-top:12px"><summary style="' . self::SUMMARY_STYLE . '">' . Text::escape(Text::get('button_' . $kind)) . '…</summary>'
             . '<p>' . Text::escape(Text::get($kind . '_effect')) . '</p>'
             . ($open === 0 ? '' : '<p class="text-danger">' . Text::escape(Text::get('disconnect_open_payments', $open)) . '</p>')
             . $this->form(AdminPage::DISCONNECT, 'btn btn-danger', Text::get('button_' . $kind) . ' (' . Settings::label($mode) . ')', ['mode' => $mode])
@@ -269,7 +272,7 @@ final class StatusPanel
                 . Text::escape($isSaved ? Text::get('field_saved') : '') . '"></div>';
         }
 
-        return '<details style="margin-top:12px"><summary>' . Text::escape(Text::get('manual_title')) . '</summary>'
+        return '<details style="margin-top:12px"><summary style="' . self::SUMMARY_STYLE . '">' . Text::escape(Text::get('manual_title')) . '</summary>'
             . '<p>' . Text::escape(Text::get('manual_about')) . '</p>'
             . $this->form(AdminPage::PASTE, 'btn btn-default', Text::get('button_save_keys'), ['mode' => $mode], $fields)
             . '</details>';

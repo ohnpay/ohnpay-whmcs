@@ -83,6 +83,14 @@ The tests need PHP 8.2 or later, because Composer refuses the older test package
 
 The build moves the SDK to the namespace `OhnPay\Whmcs\Sdk`, so another module may bring its own version, and stops if a file seems to contain an API key.
 
+### Try it on the real Sandbox
+
+```bash
+dev/demo/start.sh   # https://localhost:8443; needs Node
+```
+
+The browser warns about the certificate once, as it is made on your machine. The demo has pages that only look like WHMCS, around the plugin's real code. Connect them to your store's Sandbox and pay with a test slip. OhnPay cannot call `localhost`, so the pages run the plugin's cron hook on each view instead of waiting for a webhook.
+
 ### Before a release
 
 On WHMCS 8.13 and 9.0, with the zip and Sandbox:

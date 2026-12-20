@@ -24,6 +24,9 @@ final class FakeWhmcs
 
     public static bool $isLockedElsewhere = false;
 
+    /** 32 bytes to really encrypt with, as the demo keeps real Sandbox keys. Tests need none. */
+    public static ?string $encryptionKey = null;
+
     /** addInvoicePayment returns without recording anything. */
     public static bool $losesPayments = false;
 
@@ -165,9 +168,9 @@ final class FakeWhmcs
     {
         switch ($command) {
             case 'EncryptPassword':
-                return ['result' => 'success', 'password' => 'enc:' . strrev($values['password2'])];
+                return ['result' => 'success', 'password' => self::encrypt($values['password2'])];
             case 'DecryptPassword':
-                return ['result' => 'success', 'password' => strrev(substr($values['password2'], 4))];
+                return ['result' => 'success', 'password' => self::decrypt($values['password2'])];
             case 'SendAdminEmail':
                 self::$emails[] = $values;
 
@@ -175,5 +178,28 @@ final class FakeWhmcs
             default:
                 throw new \LogicException("Unexpected WHMCS API call {$command}");
         }
+    }
+
+    private static function encrypt(string $text): string
+    {
+        if (self::$encryptionKey === null) {
+            return 'enc:' . strrev($text);
+        }
+
+        $iv = random_bytes(12);
+        $sealed = openssl_encrypt($text, 'aes-256-gcm', self::$encryptionKey, OPENSSL_RAW_DATA, $iv, $tag);
+
+        return base64_encode($iv . $tag . $sealed);
+    }
+
+    private static function decrypt(string $text): string
+    {
+        if (self::$encryptionKey === null) {
+            return strrev(substr($text, 4));
+        }
+
+        $bytes = (string) base64_decode($text, true);
+
+        return (string) openssl_decrypt(substr($bytes, 28), 'aes-256-gcm', self::$encryptionKey, OPENSSL_RAW_DATA, substr($bytes, 0, 12), substr($bytes, 12, 16));
     }
 }
