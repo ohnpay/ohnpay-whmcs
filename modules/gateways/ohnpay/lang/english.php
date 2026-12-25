@@ -80,7 +80,7 @@ return [
     'delete_copy_effect' => 'Deletes them from this site only. The other site stays connected.',
     'disconnect_open_payments' => 'Payments still open: %1$s. This site will not learn that the customers paid.',
     'manual_title' => 'Set up by hand',
-    'manual_about' => 'Only if you cannot use the connect button. Copy the keys from the OhnPay dashboard, under API keys. The webhook secret is the one on that same page, not the secret of a webhook endpoint.',
+    'manual_about' => 'Only if you cannot use the connect button. Copy the API key and secret key from the OhnPay dashboard, on its API key page. Create the webhook secret on its Webhook page, under "Secret ของ webhookUrl ใน Order". It is not the secret of a webhook endpoint.',
     'field_apiKey' => 'API key',
     'field_secretKey' => 'Secret key',
     'field_webhookSecret' => 'Webhook secret',
