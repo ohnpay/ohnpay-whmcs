@@ -50,6 +50,8 @@ Some money waits for a person. It is listed in Addons > OhnPay, written to the A
 | OhnPay's payment does not match the invoice | No |
 | The store refunded the customer through OhnPay | No; record the refund in WHMCS too |
 
+While received money is not recorded, the customer cannot pay that invoice again. Press **Done** in Addons > OhnPay once you have refunded or credited it: if the invoice is open again, it can then be paid.
+
 Cancelling an invoice, paying it another way or changing its payment method closes the OhnPay page.
 
 ## Connection
@@ -112,3 +114,7 @@ On WHMCS 8.13 and 9.0, with the zip and Sandbox:
 - Let the webhook, the return and the cron arrive together: one payment, and the service is turned on once.
 - See what WHMCS does with more or less than the amount due. Its documentation does not say.
 - Check that the admin email arrives.
+
+## License
+
+GPL-2.0-or-later, see [LICENSE](LICENSE). The zip includes the [OhnPay PHP SDK](https://github.com/ohnpay/ohnpay-php), under the MIT license.

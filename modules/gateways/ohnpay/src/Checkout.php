@@ -57,9 +57,9 @@ final class Checkout
             return Site::invoiceUrl($invoiceId);
         }
 
-        // Paid at OhnPay but not settled here: never charge again.
+        // Paid at OhnPay but not settled here: never charge again until the shop has dealt with it.
         foreach (Attempts::ofInvoice($invoiceId) as $attempt) {
-            if ($attempt->status === 'PAID' && !Ledger::has((string) $attempt->transactionId)) {
+            if (Ledger::isWaiting($attempt)) {
                 throw new PaymentException(Text::get('pay_received'));
             }
         }
