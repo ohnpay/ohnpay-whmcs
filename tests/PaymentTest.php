@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OhnPay\Whmcs\Tests;
 
+use OhnPay\Whmcs\AdminPage;
 use OhnPay\Whmcs\Attempt;
 use OhnPay\Whmcs\Attempts;
 use OhnPay\Whmcs\Credentials;
@@ -162,6 +163,32 @@ final class PaymentTest extends WhmcsTestCase
         $this->webhook((string) $this->attempt->transactionId);
 
         self::assertSame('not_payable', $this->reason());
+    }
+
+    public function testAReopenedInvoiceCanBePaidOnceTheShopHasDealtWithTheMoney(): void
+    {
+        FakeWhmcs::update($this->invoiceId, ['status' => 'Cancelled']);
+        $this->set('PAID');
+        $this->webhook((string) $this->attempt->transactionId);
+        FakeWhmcs::update($this->invoiceId, ['status' => 'Unpaid']);
+
+        self::assertStringContainsString('do not pay again', $this->link($this->invoiceId));
+        self::assertStringContainsString('do not pay again', $this->pay($this->invoiceId)->body);
+
+        $paid = Attempts::latest($this->invoiceId);
+        self::assertNotNull($paid);
+        $this->press(AdminPage::SETTLE, 'live', ['payment' => (string) $paid->id]);
+
+        self::assertStringContainsString('<form', $this->link($this->invoiceId));
+        $second = $this->open($this->invoiceId);
+        self::assertSame(2, $second->number);
+
+        // The first payment stays out of WHMCS; only the new one counts.
+        $this->ohnpay->set((string) $second->transactionId, 'PAID');
+        $this->webhook((string) $second->transactionId);
+        self::assertSame('Paid', FakeWhmcs::status($this->invoiceId));
+        self::assertCount(1, FakeWhmcs::payments($this->invoiceId));
+        self::assertSame($second->transactionId, FakeWhmcs::payments($this->invoiceId)[0]->transid);
     }
 
     public function testALateFeeLeavesTheRestUnpaid(): void

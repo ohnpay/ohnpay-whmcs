@@ -34,6 +34,17 @@ final class Ledger
     }
 
     /**
+     * Whether the money arrived, was not recorded, and the shop has not dealt with
+     * it yet. Until then the customer must not pay again.
+     */
+    public static function isWaiting(Attempt $attempt): bool
+    {
+        return $attempt->status === 'PAID'
+            && $attempt->attention !== null
+            && !self::has((string) $attempt->transactionId);
+    }
+
+    /**
      * Record a payment once. The caller holds the invoice's lock.
      *
      * @throws \RuntimeException when WHMCS did not record it; try again later.

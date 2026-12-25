@@ -65,8 +65,7 @@ final class PayButton
     /** Whether the customer's money arrived and the shop still has to decide about it. */
     private static function isWithShop(Attempt $attempt): bool
     {
-        return $attempt->status === 'REVIEW'
-            || ($attempt->status === 'PAID' && !Ledger::has((string) $attempt->transactionId));
+        return $attempt->status === 'REVIEW' || Ledger::isWaiting($attempt);
     }
 
     /** When OhnPay cannot be asked the button stays: the reason may be over once the customer presses it. */

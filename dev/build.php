@@ -26,6 +26,7 @@ foreach (filesIn("{$plugin}/modules") as $file) {
 foreach (filesIn("{$sdk}/src") as $file) {
     $files['modules/gateways/ohnpay/sdk/' . substr($file, strlen("{$sdk}/src/"))] = $file;
 }
+$files['modules/gateways/ohnpay/LICENSE'] = "{$plugin}/LICENSE";
 $files['modules/gateways/ohnpay/sdk/LICENSE'] = "{$sdk}/LICENSE";
 
 @unlink($output);
