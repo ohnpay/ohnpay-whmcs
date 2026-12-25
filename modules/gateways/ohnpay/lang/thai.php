@@ -80,7 +80,7 @@ return [
     'delete_copy_effect' => 'ลบออกจากเว็บนี้เท่านั้น อีกเว็บยังเชื่อมต่ออยู่',
     'disconnect_open_payments' => 'มีรายการที่ยังไม่จบ %1$s รายการ เว็บนี้จะไม่รู้ว่าลูกค้าชำระแล้ว',
     'manual_title' => 'ตั้งค่าเอง',
-    'manual_about' => 'ใช้เมื่อกดปุ่มเชื่อมต่อไม่ได้เท่านั้น คัดลอก key จากหน้า API key ในหลังบ้าน OhnPay โดย webhook secret คือค่าที่อยู่ในหน้าเดียวกัน ไม่ใช่ secret ของ Webhook endpoint',
+    'manual_about' => 'ใช้เมื่อกดปุ่มเชื่อมต่อไม่ได้เท่านั้น คัดลอก API key และ secret key จากหน้า API key ในหลังบ้าน OhnPay ส่วน webhook secret ให้สร้างที่หน้า Webhook ตรง "Secret ของ webhookUrl ใน Order" ไม่ใช่ secret ของ Webhook endpoint',
     'field_apiKey' => 'API key',
     'field_secretKey' => 'Secret key',
     'field_webhookSecret' => 'Webhook secret',
