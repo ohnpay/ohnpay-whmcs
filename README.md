@@ -8,7 +8,7 @@ Needs PHP 7.4 or later and clients billed in Thai baht.
 
 ## Install
 
-1. Build the zip (below) and unpack it in the WHMCS folder. It adds `modules/gateways/ohnpay*` and `modules/addons/ohnpay_connect`.
+1. Download `ohnpay-whmcs.zip` from [Releases](https://github.com/ohnpay/ohnpay-whmcs/releases) and unpack it in the WHMCS folder. Do not use **Code > Download ZIP** or "Source code (zip)": they lack the OhnPay SDK and do not work. The zip adds `modules/gateways/ohnpay*` and `modules/addons/ohnpay_connect`.
 2. Activate the addon **OhnPay** in System Settings > Addon Modules, and give your admin role access.
 3. Activate the gateway **OhnPay** in System Settings > Payment Gateways. It starts in Sandbox.
 4. Open Addons > OhnPay, press **Connect to OhnPay** under Sandbox or Live, pick the store and allow the site.
